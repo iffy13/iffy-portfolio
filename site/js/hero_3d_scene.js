@@ -93,7 +93,7 @@ sv+=(Math.min(Math.abs(scrollY-ly),80)/80-sv)*.08;ly=scrollY;
 U.uT.value=t*.7;
 orb.rotation.y=t*.12+mx;wire.rotation.x=t*.1;pts.rotation.y=-t*.05;
 sats.forEach(function(m){var d=m.userData,k=t*d.s+d.p;m.position.set(Math.cos(k)*d.r,Math.sin(k*.7)*d.r*.5,Math.sin(k)*d.r*.6);m.rotation.x=t;m.rotation.y=t*.7});
-halo.rotation.z=t*.3;stAnim(t);tr.forEach(function(m,i){m.rotation.x=t*.2+i;m.rotation.y=t*.15});halo.rotation.x=1.2+Math.sin(t*.5)*.2;
+halo.rotation.z=t*.3;stAnim(t);tr.forEach(function(m,i){m.rotation.x=t*.2+i;m.rotation.y=t*.15});halo.rotation.x=.85+Math.sin(t*.5)*.12;
 draw();requestAnimationFrame(loop)}
 if(!still)requestAnimationFrame(loop);
 }catch(e){cv.style.display='none'}
