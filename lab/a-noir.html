@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prototype A: Noir | Iffy Studio lab</title>
+<meta name="theme-color" content="#0a0402">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+:root{--bg:#0a0402;--fg:#fff3e6;--muted:#e8cdb4;--ember:#ff6a12;--gold:#ffb02e;--line:rgba(255,176,46,.28);--pad:clamp(20px,5vw,64px)}
+body{background:var(--bg);color:var(--fg)}
+.eyebrow{font:700 .74rem/1 Manrope,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.btn{background:var(--ember);color:#1a0903}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+
+/* header */
+.hd{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);background:linear-gradient(180deg,rgba(10,4,2,.85),rgba(10,4,2,0))}
+.logo{font:800 1rem Unbounded,sans-serif;letter-spacing:-.03em}
+.proto{font:700 .62rem Manrope;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,243,230,.5)}
+.hd .btn{padding:10px 20px;font-size:.92rem}
+
+/* hero: the stage sits behind the copy */
+.hero{position:relative;min-height:100svh;display:grid;align-items:end;padding:0 var(--pad) max(34px,5svh)}
+.hero-stage{position:absolute;left:0;right:0;top:56px;height:min(46svh,100vw)}
+.hero-copy{position:relative;z-index:2;padding-top:calc(min(46svh,100vw) + 36px)}
+.hero h1{font-size:clamp(2.7rem,12.4vw,4.4rem);line-height:.92;margin:14px 0 18px}
+.hero h1 .ln{display:block}
+.rotw{display:inline-block;position:relative;padding-bottom:.16em}
+.rotw::after{content:"";position:absolute;left:.03em;right:.03em;bottom:.04em;height:.07em;border-radius:9px;background:var(--ember)}
+.rotw>span{display:inline-block}
+.lead{font-size:1.04rem;max-width:34ch;color:var(--muted);margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.cue{position:absolute;right:var(--pad);bottom:max(34px,5svh);z-index:2;font:700 .7rem/1 Manrope;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;display:none}
+@media(min-width:900px){
+  .hero{align-items:center;padding-bottom:0}
+  .hero-stage{left:auto;right:-3vw;top:40px;bottom:0;height:auto;width:62vw}
+  .hero-copy{padding-top:60px;max-width:56vw}
+  .hero h1{font-size:clamp(3.4rem,6.8vw,8.5rem)}
+  .lead{font-size:1.2rem}
+  .cue{display:block}
+}
+
+/* marquee */
+.mq{overflow:hidden;padding:clamp(28px,6vw,70px) 0;border-block:1px solid var(--line)}
+.mq-row{display:flex;white-space:nowrap;font:800 clamp(2.8rem,12vw,9rem)/1 Unbounded,sans-serif;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(255,176,46,.55);will-change:transform}
+.mq-row+.mq-row{margin-top:.1em;-webkit-text-stroke-color:rgba(255,106,18,.5)}
+.mq-row span{padding-right:.45em}.mq-row .f{color:var(--fg);-webkit-text-stroke:0}
+
+/* services: one pinned screen, one 3D window, five chapters */
+.svc{position:relative}
+.svc-in{height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:64px var(--pad) max(22px,3svh)}
+.svc-stage{min-height:0;transform-origin:50% 55%}
+.svc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cnt{font:700 .9rem Unbounded;color:var(--muted)}.cnt b{color:var(--gold);font-size:1.4rem}
+.chaps{display:grid}
+.chap{grid-area:1/1;visibility:hidden}.chap.on{visibility:visible}
+.chap h2{font-size:clamp(1.9rem,8.4vw,3rem);margin-bottom:10px}
+.chap p{color:var(--muted);font-size:1rem;max-width:44ch}
+.chap .rs{color:var(--gold);font-weight:700;margin-top:8px;font-size:.95rem;display:none}
+.chap .more{display:inline-block;margin-top:14px;font-weight:800;border-bottom:2px solid var(--ember);padding-bottom:3px}
+.bars{display:flex;gap:6px;margin-top:16px}.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.bars i b{display:block;height:100%;background:var(--ember);transform:scaleX(0);transform-origin:left}
+@media(min-width:900px){
+  .chap .rs{display:block}
+  .svc-in{grid-template-rows:none;grid-template-columns:1fr 1.1fr;align-items:center;gap:4vw;padding-top:90px}
+  .svc-in>.svc-text{order:-1}.svc-stage{height:min(78svh,60vw)}
+  .chap h2{font-size:clamp(3rem,5.4vw,6rem)}.chap p{font-size:1.2rem}
+}
+
+/* work rail */
+.rail{position:relative;height:100svh;overflow:hidden;display:flex;align-items:center}
+.track{display:flex;align-items:center;gap:clamp(16px,3vw,40px);padding:0 var(--pad);will-change:transform;perspective:1200px}
+.rintro{flex:0 0 min(86vw,560px)}
+.rintro h2{font-size:clamp(2.6rem,11vw,6.4rem);margin:14px 0 14px}.rintro p{color:var(--muted);max-width:30ch}
+.card{flex:0 0 auto;border-radius:22px;overflow:hidden;background:#150a05;border:1px solid var(--line);transform-style:preserve-3d;will-change:transform}
+.card.p{width:min(64vw,270px)}.card.p video,.card.p img{aspect-ratio:9/16;object-fit:cover;width:100%}
+.card.l{width:min(84vw,520px)}.card.l video,.card.l img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.card figcaption{padding:12px 16px;font-weight:700;font-size:.92rem;color:var(--muted)}
+
+/* proof */
+.proof{padding:clamp(90px,16vw,200px) var(--pad) 40px}
+.proof h2{font-size:clamp(2.6rem,10.5vw,8rem);margin:14px 0 clamp(40px,8vw,100px)}
+.q{margin:0 0 clamp(60px,10vw,140px);max-width:none}
+.q p{font:700 clamp(1.3rem,5.6vw,3.1rem)/1.2 Unbounded,sans-serif;letter-spacing:-.035em;max-width:none}
+.q p .wd{opacity:.14}
+.q footer{margin-top:18px;font-weight:700;color:var(--gold);font-size:.95rem}.q footer span{color:var(--muted);font-weight:500}
+@media(min-width:900px){.q p{max-width:24em}.card.p{width:min(24vw,340px)}.card.l{width:min(40vw,640px)}}
+
+/* launch */
+.launch{position:relative;padding:40px var(--pad) 60px;text-align:center}
+.launch-stage{height:min(34svh,78vw);max-height:520px}
+.launch h2{font-size:clamp(2.8rem,13vw,9rem);margin:6px 0 18px}
+.launch p{color:var(--muted);margin:0 auto 24px;max-width:34ch}
+.launch .row{justify-content:center}
+.foot{margin-top:60px;color:var(--muted);font-size:.9rem}
+.tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;font:700 .66rem Manrope;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,243,230,.55);background:rgba(10,4,2,.7);padding:6px 12px;border-radius:99px;pointer-events:none}
+</style>
+</head>
+<body>
+<header class="hd"><a class="logo" href="#top">Iffy Studio</a><span class="proto">Prototype A · Noir</span><a class="btn" id="hire" href="#">Hire me</a></header>
+
+<section class="hero" id="top">
+  <div class="hero-stage" id="heroStage"></div>
+  <div class="hero-copy">
+    <p class="eyebrow">Builder · AI agents · 3D · Web</p>
+    <h1><span class="ln" id="h1a">I build</span><span class="ln"><span class="w"><i><span class="rotw"><span id="rot">AI agents</span></span></i></span></span></h1>
+    <p class="lead">Iffy Studio is one builder working directly with you, from the first message to launch day.</p>
+    <div class="row"><a class="btn" id="wa" href="#">Message me on WhatsApp</a><a class="btn ghost" href="#svc">Work</a></div>
+  </div>
+  <div class="cue">Scroll</div>
+</section>
+
+<div class="mq" aria-hidden="true">
+  <div class="mq-row" id="mq1"></div><div class="mq-row" id="mq2"></div>
+</div>
+
+<section class="svc" id="svc">
+  <div class="svc-in">
+    <div class="svc-stage" id="svcStage"></div>
+    <div class="svc-text">
+      <div class="svc-top"><span class="eyebrow">What I build</span><span class="cnt"><b id="cnt">01</b> / 05</span></div>
+      <div class="chaps" id="chaps">
+        <article class="chap on"><h2>AI Agents</h2><p>Assistants that answer customers, research, write and take action in your tools.</p><p class="rs">A working assistant that lives in WhatsApp and handles email, calendar, tasks and research by chat.</p><a class="more" href="#">See the work</a></article>
+        <article class="chap"><h2>AI Automation</h2><p>Workflows that create content, move data and publish on autopilot.</p><p class="rs">Reliable daily research and publishing, running while you sleep.</p><a class="more" href="#">See the work</a></article>
+        <article class="chap"><h2>AI Video &amp; Animation</h2><p>Scroll-stopping ads and animated stories made with AI generation and editing.</p><p class="rs">Ad-ready creatives in days, so brands can test many angles without booking a shoot.</p><a class="more" href="#">See the work</a></article>
+        <article class="chap"><h2>3D Characters &amp; Design</h2><p>Rigged game characters, product enclosures and renders.</p><p class="rs">These six are live: built in code, rigged, and dancing right now.</p><a class="more" href="#">See the work</a></article>
+        <article class="chap"><h2>Shopify &amp; Websites</h2><p>Fast storefronts and sites when the product needs a home.</p><p class="rs">A scalable store the team can keep growing without a rebuild.</p><a class="more" href="#">See the work</a></article>
+      </div>
+      <div class="bars" id="bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="rail" id="work">
+  <div class="track" id="track">
+    <div class="rintro"><p class="eyebrow">Work</p><h2>Skill you can see.</h2><p>Real projects, real clients. Keep scrolling.</p></div>
+    <figure class="card p"><video src="../site/assets/video/ugc-watch.mp4" muted loop playsinline preload="metadata"></video><figcaption>Smartwatch ad</figcaption></figure>
+    <figure class="card l"><video src="../site/assets/video/anim-terrace.mp4" muted loop playsinline preload="metadata"></video><figcaption>Animated story</figcaption></figure>
+    <figure class="card p"><video src="../site/assets/video/ugc-icecream.mp4" muted loop playsinline preload="metadata"></video><figcaption>Ice cream ad</figcaption></figure>
+    <figure class="card l"><img src="../site/assets/img/bagups.webp" alt="Online store for Bagups" loading="lazy"><figcaption>Online store</figcaption></figure>
+    <figure class="card p"><video src="../site/assets/video/ugc-bottle.mp4" muted loop playsinline preload="metadata"></video><figcaption>Water bottle ad</figcaption></figure>
+    <figure class="card l"><img src="../site/assets/img/wa-agent-2.webp" alt="WhatsApp agent" loading="lazy"><figcaption>WhatsApp agent</figcaption></figure>
+    <figure class="card l"><video src="../site/assets/video/naija-cast.mp4" muted loop playsinline preload="metadata"></video><figcaption>The cast in motion</figcaption></figure>
+  </div>
+</section>
+
+<section class="proof" id="proof">
+  <p class="eyebrow">Proof</p>
+  <h2 id="ph">What clients say.</h2>
+  <div id="quotes"></div>
+</section>
+
+<section class="launch" id="launch">
+  <div class="launch-stage" id="knotStage"></div>
+  <p class="eyebrow">Launch</p>
+  <h2 id="lh">Ready when you are.</h2>
+  <p>Tell me what you want built, automated or brought to life. I reply within a day.</p>
+  <div class="row"><a class="btn" id="wa2" href="#">Message me on WhatsApp</a><a class="btn ghost" href="mailto:samuel@iffystudio.site">samuel@iffystudio.site</a></div>
+  <p class="foot">Iffy Studio · Remote, worldwide</p>
+</section>
+
+<script src="../site/vendor/gsap.min.js"></script>
+<script src="../site/vendor/ScrollTrigger.min.js"></script>
+<script src="../site/vendor/lenis.min.js"></script>
+<script src="../site/vendor/three.min.js"></script>
+<script src="../site/js/cast_3d.js"></script>
+<script src="shared/stage.js"></script>
+<script src="shared/scenes.js"></script>
+<script src="shared/ui.js"></script>
+<script>
+(function(){
+ScrollTrigger.config({ignoreMobileResize:true});
+var calm=UI.calm, ST=STYLES.noir;
+['hire','wa','wa2'].forEach(function(id){document.getElementById(id).href=UI.wa});
+UI.lenis();
+document.querySelector('a[href="#svc"]').addEventListener('click',function(e){e.preventDefault();var t=document.getElementById('svc');UI.L?UI.L.scrollTo(t):t.scrollIntoView()});
+
+/* ---------- 3D ---------- */
+STAGE.init({exposure:1.05});
+STAGE.add(document.getElementById('heroStage'),function(c){return SCENES.hero(c,ST)});
+STAGE.add(document.getElementById('knotStage'),function(c){return SCENES.knot(c,ST)});
+
+/* ---------- hero ---------- */
+UI.rotator(document.getElementById('rot'),['AI agents','automation','3D worlds','AI video','SaaS apps','games','online stores','receptionists']);
+if(!calm){
+  var hw=UI.words(document.getElementById('h1a'));gsap.set(hw,{yPercent:118});
+  gsap.to(hw,{yPercent:0,duration:1.2,ease:'expo.out',delay:.2,stagger:.07});
+  gsap.from('.hero .eyebrow,.hero h1 .ln:nth-child(2),.lead,.hero .row',{opacity:0,y:26,duration:1,ease:'expo.out',delay:.5,stagger:.08});
+  gsap.to('.hero-copy',{yPercent:-12,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'55% top',scrub:true}});
+}
+
+/* ---------- marquee ---------- */
+var words='AI agents · Automation · AI video · 3D characters · Websites · ';
+[['mq1',-18],['mq2',18]].forEach(function(r,i){var el=document.getElementById(r[0]),h='';for(var k=0;k<6;k++)h+='<span'+(k%2?'':' class="f"')+'>'+words+'</span>';el.innerHTML=h;
+  if(!calm)gsap.fromTo(el,{xPercent:i?-30:0},{xPercent:i?0:-30,ease:'none',scrollTrigger:{trigger:'.mq',start:'top bottom',end:'bottom top',scrub:true}})});
+
+/* ---------- services: one pinned screen, one window, five scenes ---------- */
+var order=['agents','automation','video','cast','web'],built={},cur=-1,prog=0,C=null,sw={scene:null,camera:null,
+  update:function(dt,t,i){var a=built[cur];if(a)a.update(dt,t,{p:.5+(prog-.5)*.9,ptr:i.ptr,w:i.w,h:i.h,still:i.still})}};
+function sceneFor(k){if(!built[k])built[k]=SCENES[order[k]](C,ST);return built[k]}
+var svcEl=document.getElementById('svcStage');
+STAGE.add(svcEl,function(c){C=c;var a=sceneFor(0);cur=0;sw.scene=a.scene;sw.camera=a.camera;return sw});
+var chaps=[].slice.call(document.querySelectorAll('.chap')),bars=[].slice.call(document.querySelectorAll('#bars b')),cnt=document.getElementById('cnt');
+var titles=chaps.map(function(c){return UI.words(c.querySelector('h2'))});
+function show(k){
+  var a=sceneFor(k);cur=k;sw.scene=a.scene;sw.camera=a.camera;cnt.textContent='0'+(k+1);
+  chaps.forEach(function(c,j){c.classList.toggle('on',j===k)});
+  if(!calm){
+    gsap.fromTo(svcEl,{scale:.74},{scale:1,duration:1,ease:'back.out(1.5)',overwrite:true});
+    gsap.fromTo(titles[k],{yPercent:118},{yPercent:0,duration:.9,ease:'expo.out',stagger:.05,overwrite:true});
+    gsap.fromTo(chaps[k].querySelectorAll('p,.more'),{opacity:0,y:16},{opacity:1,y:0,duration:.8,ease:'expo.out',stagger:.08,delay:.12,overwrite:true});
+  }
+}
+ScrollTrigger.create({trigger:'#svc',start:'top top',end:'+=480%',pin:true,scrub:true,
+  onUpdate:function(s){prog=s.progress*5;var k=Math.min(4,Math.floor(prog));prog-=k;if(k!==cur)show(k);
+    bars.forEach(function(b,j){gsap.set(b,{scaleX:j<k?1:j===k?prog:0})})}});
+show(0);
+
+/* ---------- work rail: horizontal scroll with a tilt that follows each card ---------- */
+var track=document.getElementById('track'),cards=[].slice.call(track.querySelectorAll('.card'));
+function dist(){return Math.max(0,track.scrollWidth-innerWidth)}
+if(!calm){
+  gsap.to(track,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:'#work',start:'top top',end:function(){return '+='+(dist()*1.05)},pin:true,scrub:.7,invalidateOnRefresh:true,
+    onUpdate:function(){var m=innerWidth/2;cards.forEach(function(c){var r=c.getBoundingClientRect(),d=((r.left+r.width/2)-m)/innerWidth;gsap.set(c,{rotationY:d*-26,scale:1-Math.min(.14,Math.abs(d)*.14),z:-Math.abs(d)*120})})}}});
+}else{track.style.overflowX='auto'}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();p&&p.catch&&p.catch(function(){})}else v.pause()})},{threshold:.25});
+track.querySelectorAll('video').forEach(function(v){io.observe(v)});
+
+/* ---------- proof: the words light up as you read ---------- */
+UI.rise(document.getElementById('ph'));
+UI.reviews().then(function(R){
+  var box=document.getElementById('quotes');
+  R.slice(0,3).forEach(function(r){
+    var q=document.createElement('blockquote');q.className='q';
+    var p=document.createElement('p');p.innerHTML=r.quote.split(/\s+/).map(function(w){return '<span class="wd">'+w.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>'}).join(' ');
+    var f=document.createElement('footer');f.innerHTML=r.user+' <span>· '+r.note+' · '+r.source+'</span>';
+    q.appendChild(p);q.appendChild(f);box.appendChild(q);
+    var w=p.querySelectorAll('.wd');
+    if(calm){w.forEach(function(x){x.style.opacity=1});return}
+    gsap.to(w,{opacity:1,ease:'none',stagger:.5,scrollTrigger:{trigger:q,start:'top 78%',end:'bottom 52%',scrub:true}});
+  });
+  ScrollTrigger.refresh();
+});
+
+/* ---------- launch ---------- */
+UI.rise(document.getElementById('lh'));
+})();
+</script>
+</body>
+</html>

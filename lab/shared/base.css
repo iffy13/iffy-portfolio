@@ -1,0 +1,17 @@
+/* Iffy Studio lab: base styles shared by the three prototypes */
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(../../site/assets/fonts/unbounded-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(../../site/assets/fonts/manrope-latin-wght-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font-family:Manrope,system-ui,sans-serif;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+h1,h2,h3{font-family:Unbounded,sans-serif;line-height:.95;letter-spacing:-.04em;font-weight:800}
+/* a word that rises out of a mask */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.16em;margin-bottom:-.16em}
+.w>i{display:inline-block;font-style:normal;will-change:transform}
+.btn{display:inline-flex;align-items:center;gap:.6em;padding:16px 28px;border-radius:999px;font-weight:700;font-size:1rem;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.btn:hover{transform:translateY(-3px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.w>i{transform:none!important}}

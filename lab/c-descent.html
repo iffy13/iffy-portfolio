@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prototype C: Descent | Iffy Studio lab</title>
+<meta name="theme-color" content="#070302">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+:root{--bg:#070302;--fg:#fff3e6;--muted:#e8cdb4;--ember:#ff6a12;--gold:#ffb02e;--line:rgba(255,176,46,.26);--pad:clamp(20px,5vw,72px)}
+body{background:var(--bg);color:var(--fg)}
+.btn{background:var(--ember);color:#1a0903}
+.btn.ghost{background:rgba(255,243,230,.06);color:var(--fg);border:1px solid var(--line)}
+.eyebrow{font:700 .7rem/1.3 Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+
+/* the world is one fixed window; the camera flies through it as you scroll */
+#world{position:fixed;inset:0;pointer-events:none}
+.shade{position:fixed;left:0;right:0;bottom:0;height:62svh;background:linear-gradient(180deg,rgba(7,3,2,0),rgba(7,3,2,.78) 55%,rgba(7,3,2,.92));pointer-events:none;z-index:1}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(7,3,2,.7))}
+.hd{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad)}
+.logo{font:800 1rem Unbounded;letter-spacing:-.03em}
+.proto{font:700 .62rem Manrope;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,243,230,.5)}
+.hd .btn{padding:10px 20px;font-size:.92rem}
+.bar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--ember);transform:scaleX(0);transform-origin:0 50%;z-index:40}
+.chap{position:fixed;z-index:6;left:var(--pad);top:62px;font:700 .72rem Manrope;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+.chap b{color:var(--gold);font-family:Unbounded;font-size:.9rem}
+.dots{position:fixed;z-index:6;right:22px;top:50%;transform:translateY(-50%);display:none;gap:12px;flex-direction:column}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,243,230,.28);transition:.4s}.dots i.on{background:var(--ember);transform:scale(1.7)}
+@media(min-width:900px){.dots{display:flex}.shade{display:none}}
+
+/* sections: one per beat. The text lives in the lower third on a phone, opposite the 3D on a desktop */
+.st{position:relative;z-index:2;min-height:125svh;display:flex;align-items:flex-end;padding:0 var(--pad) 11svh}
+.st.first{min-height:112svh}
+.tx{max-width:34rem;opacity:var(--o,1)}
+.num{font:800 clamp(3.4rem,17vw,7rem)/.8 Unbounded;color:transparent;-webkit-text-stroke:2px var(--ember);letter-spacing:-.06em;display:block;margin-bottom:6px}
+.tx h2{font-size:clamp(2.1rem,9.4vw,3.8rem);margin-bottom:12px}
+.tx p{color:var(--muted);font-size:1.02rem;max-width:42ch}
+.tx .more{display:inline-block;margin-top:14px;font-weight:800;border-bottom:2px solid var(--ember);padding-bottom:3px}
+.first h1{font-size:clamp(2.7rem,12.4vw,4.4rem);line-height:.92;margin:14px 0 16px}
+.first h1 .ln{display:block}
+.rotw{display:inline-block;position:relative;padding-bottom:.16em}.rotw::after{content:"";position:absolute;left:.03em;right:.03em;bottom:.04em;height:.07em;border-radius:9px;background:var(--ember)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.cue{margin-top:26px;font:700 .68rem Manrope;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.cue::before{content:"";display:inline-block;width:1px;height:26px;background:var(--ember);vertical-align:middle;margin-right:12px;animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.q .tx{max-width:46rem}
+.q blockquote p{font:700 clamp(1.02rem,4.3vw,1.5rem)/1.38 Manrope;letter-spacing:-.01em;color:var(--fg);max-width:none}
+.q footer{margin-top:14px;font-weight:700;color:var(--gold);font-size:.95rem}.q footer span{color:var(--muted);font-weight:500}
+.launch h2{font-size:clamp(2.8rem,13vw,8rem)}
+@media(min-width:900px){
+  .st{align-items:center;padding-bottom:0;min-height:120svh}
+  .st.r{justify-content:flex-end}.st.r .tx{text-align:left}
+  .tx{max-width:30rem}.tx h2{font-size:clamp(2.8rem,4.6vw,5.4rem)}.tx p{font-size:1.18rem}
+  .first h1{font-size:clamp(3.4rem,6.6vw,8.4rem)}.first .tx{max-width:44rem}
+  .q .tx{max-width:40rem}.q blockquote p{font:700 clamp(1.4rem,2vw,2.1rem)/1.3 Unbounded;letter-spacing:-.03em}
+  .launch .tx{max-width:46rem}
+}
+
+/* text rises in when its beat is on screen */
+.tx>*{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.st.on .tx>*{opacity:1;transform:none}
+.st.on .tx>*:nth-child(2){transition-delay:.08s}.st.on .tx>*:nth-child(3){transition-delay:.16s}.st.on .tx>*:nth-child(4){transition-delay:.24s}.st.on .tx>*:nth-child(5){transition-delay:.32s}
+.st .w>i{transform:translateY(118%);transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--d,0) * 60ms + .1s)}
+.st.on .w>i{transform:none}
+.tx>h1,.tx>h2{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.tx>*{opacity:1;transform:none;transition:none}.st .w>i{transform:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<header class="hd"><a class="logo" href="#">Iffy Studio</a><span class="proto">Prototype C · Descent</span><a class="btn" id="hire" href="#">Hire me</a></header>
+<div class="chap" id="chap"><b id="cn">01</b><span id="ct">Spark</span></div>
+<div class="dots" id="dots"></div>
+<div id="world"></div>
+<div class="vig"></div><div class="shade"></div>
+
+<main id="main">
+<section class="st first l on" data-st="0">
+  <div class="tx">
+    <p class="eyebrow">Builder · AI agents · 3D · Web</p>
+    <h1><span class="ln" id="h1a">I build</span><span class="ln"><span class="w"><i><span class="rotw"><span id="rot">AI agents</span></span></i></span></span></h1>
+    <p>Iffy Studio is one builder working directly with you, from the first message to launch day.</p>
+    <div class="row"><a class="btn" id="wa" href="#">Message me on WhatsApp</a></div>
+    <p class="cue">Scroll to step inside</p>
+  </div>
+</section>
+
+<section class="st r" data-st="1" data-t="AI agents"><div class="tx"><span class="num">01</span><h2>AI Agents</h2><p>Assistants that answer customers, research, write and take action in your tools.</p><a class="more" href="#">See the work</a></div></section>
+<section class="st l" data-st="2" data-t="Automation"><div class="tx"><span class="num">02</span><h2>AI Automation</h2><p>Workflows that create content, move data and publish on autopilot.</p><a class="more" href="#">See the work</a></div></section>
+<section class="st r" data-st="3" data-t="AI video"><div class="tx"><span class="num">03</span><h2>AI Video &amp; Animation</h2><p>Scroll-stopping ads and animated stories made with AI generation and editing.</p><a class="more" href="#">See the work</a></div></section>
+<section class="st l" data-st="4" data-t="3D characters"><div class="tx"><span class="num">04</span><h2>3D Characters &amp; Design</h2><p>Rigged game characters, product enclosures and renders. These six are live, built in code.</p><a class="more" href="#">See the work</a></div></section>
+<section class="st r" data-st="5" data-t="Websites"><div class="tx"><span class="num">05</span><h2>Shopify &amp; Websites</h2><p>Fast storefronts and sites when the product needs a home.</p><a class="more" href="#">See the work</a></div></section>
+
+<section class="st q l" data-st="6" data-t="Proof"><div class="tx"><p class="eyebrow">Skill you can see.</p><blockquote><p data-q="0"></p><footer data-f="0"></footer></blockquote></div></section>
+<section class="st q l" data-st="6" data-t="Proof"><div class="tx"><blockquote><p data-q="1"></p><footer data-f="1"></footer></blockquote></div></section>
+<section class="st q l" data-st="6" data-t="Proof"><div class="tx"><blockquote><p data-q="2"></p><footer data-f="2"></footer></blockquote></div></section>
+
+<section class="st launch r" data-st="7" data-t="Launch" style="min-height:105svh"><div class="tx"><p class="eyebrow">Launch</p><h2>Ready when you are.</h2><p>Tell me what you want built, automated or brought to life. I reply within a day.</p><div class="row"><a class="btn" id="wa2" href="#">Message me on WhatsApp</a><a class="btn ghost" href="mailto:samuel@iffystudio.site">samuel@iffystudio.site</a></div></div></section>
+</main>
+
+<script src="../site/vendor/gsap.min.js"></script>
+<script src="../site/vendor/ScrollTrigger.min.js"></script>
+<script src="../site/vendor/lenis.min.js"></script>
+<script src="../site/vendor/three.min.js"></script>
+<script src="../site/js/cast_3d.js"></script>
+<script src="shared/stage.js"></script>
+<script src="shared/scenes.js"></script>
+<script src="shared/ui.js"></script>
+<script>
+(function(){
+ScrollTrigger.config({ignoreMobileResize:true});
+var calm=UI.calm;
+['hire','wa','wa2'].forEach(function(id){document.getElementById(id).href=UI.wa});
+UI.lenis();
+
+/* ---------- the world ---------- */
+var NAMES=['hero','agents','automation','video','cast','web','proof','knot'],GAP=22,N=NAMES.length;
+var secs=[].slice.call(document.querySelectorAll('.st')),keys=[];
+function measure(){keys=secs.map(function(s){var r=s.getBoundingClientRect();return {y:r.top+scrollY+r.height/2,st:+s.dataset.st}})}
+measure();addEventListener('resize',measure);ScrollTrigger.addEventListener('refresh',measure);
+function sm(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
+/* where is the camera? read from where the sections really are, so text and 3D can never drift apart */
+function where(){
+  var y=scrollY+innerHeight/2,n=keys.length;
+  if(y<=keys[0].y)return {f:keys[0].st,bump:0};
+  if(y>=keys[n-1].y)return {f:keys[n-1].st,bump:0};
+  for(var k=0;k<n-1;k++)if(y<keys[k+1].y){
+    var a=keys[k],b=keys[k+1],fr=(y-a.y)/(b.y-a.y);
+    if(a.st===b.st)return {f:a.st,bump:0};
+    var tp=sm(.3,.7,fr);var e=1-Math.pow(1-tp,3);   /* whoosh across the distance, then ease into the next beat */
+    return {f:a.st+(b.st-a.st)*e,bump:Math.sin(tp*Math.PI)};
+  }
+  return {f:0,bump:0};
+}
+
+STAGE.init({exposure:1.05});
+var holders=[],objs=[],cur=-1;
+STAGE.add(document.getElementById('world'),function(ctx){
+  var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,200);
+  scene.fog=new THREE.Fog(0x070302,15,58);
+  scene.add(new THREE.HemisphereLight(0xfff0e0,0x301408,.4));
+  var key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(3,5,6);scene.add(key);
+  var st=Object.assign({},STYLES.noir,{noLights:true,sizeMul:1});
+  NAMES.forEach(function(nm,i){
+    var o=SCENES[nm](ctx,st),h=new THREE.Group();
+    o.scene.children.slice().forEach(function(c){h.add(c)});
+    h.position.z=-i*GAP;scene.add(h);holders.push(h);objs.push(o);
+  });
+  /* tunnel rings that stream past, and dust that makes the speed visible */
+  var rg=new THREE.TorusGeometry(8,.02,6,120),rm=new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.3});
+  for(var k=0;k<46;k++){var r=new THREE.Mesh(rg,rm);r.position.z=4-k*(GAP*(N-1)+30)/46;scene.add(r)}
+  var np=1100,pos=new Float32Array(np*3);
+  for(var j=0;j<np;j++){pos[j*3]=(Math.random()-.5)*34;pos[j*3+1]=(Math.random()-.5)*20;pos[j*3+2]=8-Math.random()*(GAP*(N-1)+40)}
+  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xffa23a,size:.07,transparent:true,opacity:.7,depthWrite:false})));
+  var sx=0,sy=0;
+  return {scene:scene,camera:cam,update:function(dt,t,i){
+    var w=where(),f=w.f,asp=innerWidth/innerHeight,phone=asp<.85,fi=Math.round(f);
+    /* the layout of one station on this screen */
+    var effA=phone?1.0:asp*.5/.92,sh=phone?Math.min(.52,asp/effA):.92,ox=phone?0:asp*5.16*.25,oy=phone?(.5-.31)*5.16:0;
+    sx+=(i.ptr.x-sx)*.05;sy+=(i.ptr.y-sy)*.05;
+    cam.position.set(sx*.8,-sy*.5,-f*GAP+9);
+    cam.rotation.z=Math.sin(f*Math.PI)*.0+ (w.bump*(f%2<1?1:-1))*.05;
+    cam.fov=32+w.bump*34;
+    for(var s=0;s<N;s++){
+      var d=Math.abs(f-s),h=holders[s],vis=1-sm(.4,.95,d);h.visible=vis>.01;if(!h.visible)continue;
+      var side=s%2===0?1:-1;
+      /* an object grows out of the distance as the camera nears it, so the next beat never crowds the one you are reading */
+      h.position.x=ox*side;h.position.y=oy;h.scale.setScalar(sh*vis);
+      objs[s].camera.aspect=effA;
+      objs[s].update(dt,t,{p:Math.max(0,Math.min(1,.5+(f-s)*.45)),ptr:i.ptr,w:i.w,h:i.h,still:i.still});
+    }
+    /* each beat's text fades with its distance from the middle of the screen, so two beats never fight */
+    for(var q=0;q<secs.length;q++){var r=secs[q].getBoundingClientRect(),dd=Math.abs((r.top+r.height/2-innerHeight/2)/innerHeight);secs[q].style.setProperty('--o',(1-sm(.2,.6,dd)).toFixed(3))}
+    if(fi!==cur){cur=fi;hud(fi)}
+  }};
+});
+
+/* ---------- HUD: chapter label, dots, progress bar ---------- */
+var dotsEl=document.getElementById('dots'),CT=['Spark','AI agents','Automation','AI video','3D characters','Websites','Proof','Launch'];
+CT.forEach(function(){dotsEl.appendChild(document.createElement('i'))});
+function hud(i){document.getElementById('cn').textContent='0'+(i+1);document.getElementById('ct').textContent=CT[i];[].forEach.call(dotsEl.children,function(d,k){d.classList.toggle('on',k===i)})}
+var bar=document.getElementById('bar');
+addEventListener('scroll',function(){var d=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(d>0?scrollY/d:0)+')'},{passive:true});
+
+/* ---------- text: each beat rises in when it is on screen ---------- */
+secs.forEach(function(s){
+  s.querySelectorAll('h2').forEach(function(h){UI.words(h).forEach(function(i,k){i.style.setProperty('--d',k)})});
+  ScrollTrigger.create({trigger:s,start:'top 62%',end:'bottom 38%',onToggle:function(self){s.classList.toggle('on',self.isActive)}});
+});
+var hw=UI.words(document.getElementById('h1a'));hw.forEach(function(i,k){i.style.setProperty('--d',k)});
+UI.rotator(document.getElementById('rot'),['AI agents','automation','3D worlds','AI video','SaaS apps','games','online stores','receptionists']);
+
+/* ---------- reviews ---------- */
+UI.reviews().then(function(R){
+  R.slice(0,3).forEach(function(r,k){
+    document.querySelector('[data-q="'+k+'"]').textContent=r.quote;
+    document.querySelector('[data-f="'+k+'"]').innerHTML=r.user+' <span>· '+r.note+' · '+r.source+'</span>';
+  });
+  measure();ScrollTrigger.refresh();
+});
+measure();
+})();
+</script>
+</body>
+</html>
